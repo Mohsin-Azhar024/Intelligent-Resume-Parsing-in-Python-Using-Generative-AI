@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Resume-Parsing-by-API
 Extract Information from Resume
 
@@ -39,3 +40,6 @@ Just upload your resume in pdf format, and see for yourself :)
     ```
     
 Overall, the development of a resume parser app using Flask represents a significant advancement in leveraging technology to support job seekers in optimizing their resumes for the modern recruitment landscape. This app aligns with the increasing demand for efficient and technology-driven solutions in the job application process, ultimately benefiting both job seekers and recruiters.
+=======
+# Intelligent-Resume-Parsing-in-Python-Using-Generative-AI
+>>>>>>> 1bd963d7ffbc621ad9a88690d5ba09829d983ccb
