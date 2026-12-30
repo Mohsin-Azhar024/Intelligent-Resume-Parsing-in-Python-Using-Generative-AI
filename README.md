@@ -1,41 +1,87 @@
-# Resume-Parsing-by-API
-Extract Information from Resume
+# Intelligent Resume Parser with Generative AI
 
-### Objective
+A Flask web app that turns an unstructured resume (PDF or DOCX) into clean, structured data using Google Gemini.
 
-Creating a resume parser app using Flask is a great way to help job seekers test the ATS (Applicant Tracking System) friendliness of their resumes. The app allows users to upload their resumes in PDF format, which are then parsed to extract various pieces of information such as first name, middle name, last name, email ID, GitHub portfolio, LinkedIn ID, employment details, technical skills, and soft skills. The extracted information is then presented in editable field of the form, providing users with valuable insights into the effectiveness of their resumes.
+![Python](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white) ![Flask](https://img.shields.io/badge/Flask-3.0-000000?logo=flask&logoColor=white) ![Google Gemini](https://img.shields.io/badge/Google-Gemini-4285F4?logo=google&logoColor=white)
 
-To build such an app, you can leverage various tools and libraries, including Python, Flask, Pyresparser, pdfminer.six, docx2txt, and NLP (natural language processing) libraries such as nltk and spacy. These tools enable the extraction of essential information from resumes in PDF and DOCx formats, making the process automated and efficient.
+## Overview
 
-The app's functionality aligns with the growing need for streamlined recruitment processes and the increasing reliance on technology to evaluate and process job applications. By providing users with a detailed analysis of their resumes, the app empowers job seekers to optimize their resumes for better visibility and compatibility with ATS.
+Resumes come in many layouts, which makes rule-based extraction fragile. This app extracts the text of an uploaded resume, asks a large language model for a fixed JSON structure, and shows the result in the browser. Job seekers can use it to see how well software can read their resume.
 
-#### Overview: 
-This App is created for job seekers to test whether their resumes are ATS friendly or not, if our App is able to parse your details and show it, then assume that everything is good.
+## Features
 
-#### Features: 
-Ability to extract specific information from resumes, the use of JSON format for presenting the extracted data, and the integration of various libraries and tools for parsing resumes.
+- Upload of PDF and DOCX files, with a file type check
+- Text extraction with pypdf and python-docx
+- Prompt that requests a fixed JSON schema from the model
+- Clean-up of Markdown formatting in the model response before parsing
+- Fallback that returns an error and the raw response if the JSON is invalid
+- Full name split into first, middle and last name
 
-#### Installation: 
-Run the pip install requirements.txt to install and set up the app, including any dependencies and prerequisites.
+## Extracted fields
 
-#### Usage: 
-Just upload your resume in pdf format, and see for yourself :)
+| Field | Format |
+| --- | --- |
+| First, middle and last name | Text |
+| Email ID | Text |
+| GitHub portfolio and LinkedIn ID | Text |
+| Employment details | List of designation, duration and organization |
+| Technical skills | Comma-separated text |
+| Soft skills | List |
 
+## How it works
 
-##### Running the program
+```mermaid
+flowchart LR
+    A[PDF or DOCX upload] --> B[Text extraction]
+    B --> C[Gemini prompt with JSON schema]
+    C --> D[Clean-up and JSON parsing]
+    D --> E[Result page]
+```
 
-1. Clone the repository to your local machine
-2. Navigate to the project directory
-3. Install all the required libraries (just run pip install -r /path/to/requirements.txt (and) pip install python-docx pyyaml)
-4. Provide your Open AI API key in the .yaml file
-5. Run the following command to start the chatbot -
+## Project structure
 
-    ```
-    python app.py
-    ```
+| Path | Purpose |
+| --- | --- |
+| app.py | Flask routes, file upload and text extraction |
+| resumeparser.py | Gemini prompt, response parsing and output format |
+| templates/ | HTML user interface |
+| config.yaml | API key setting (placeholder only) |
 
-    ```
-    Go to: https://localhost:8000
-    ```
-    
-Overall, the development of a resume parser app using Flask represents a significant advancement in leveraging technology to support job seekers in optimizing their resumes for the modern recruitment landscape. This app aligns with the increasing demand for efficient and technology-driven solutions in the job application process, ultimately benefiting both job seekers and recruiters.
+## Getting started
+
+1. Clone the repository
+
+```bash
+git clone https://github.com/Mohsin-Azhar024/Intelligent-Resume-Parsing-in-Python-Using-Generative-AI.git
+cd Intelligent-Resume-Parsing-in-Python-Using-Generative-AI
+```
+
+2. Install the dependencies
+
+```bash
+pip install flask pypdf python-docx pyyaml google-generativeai
+```
+
+3. Add your Gemini API key to config.yaml, and never commit a real key
+
+```yaml
+GEMINI_API_KEY: "your-api-key"
+```
+
+4. Start the app and open http://localhost:8000
+
+```bash
+python app.py
+```
+
+The model name is set in resumeparser.py. If that model is no longer available for your key, replace it with a current Gemini model.
+
+## Privacy
+
+Uploaded resumes are saved locally in the uploads folder, and their text is sent to the Google Gemini API. The app runs in Flask debug mode and is meant for local use.
+
+## Author
+
+**Malik Mohsin Azhar**
+M.Sc. Digital Sciences student, TH Köln
+GitHub: [Mohsin-Azhar024](https://github.com/Mohsin-Azhar024)
