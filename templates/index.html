@@ -25,10 +25,10 @@
                 </p>
                 
                 <!-- Upload Form (First Page with Scanner Image) -->
-                <form id="uploadForm" action="/process" method="post" enctype="multipart/form-data" class="mt-10">
-                    <input type="file" name="pdf_doc" id="pdf_doc" accept=".pdf" 
+                <form id="uploadForm" action="/process" method="post" enctype="multipart/form-data" class="mt-10" onsubmit="document.getElementById('loading').style.display='block'">
+                    <input type="file" name="pdf_doc" id="pdf_doc" accept=".pdf,.docx" 
                         class="bg-white text-gray-900 border border-blue-300 py-2 px-4 rounded-lg block w-full text-sm">
-                    <button type="submit" onclick="showLoading()" 
+                    <button type="submit" 
                         class="mt-4 bg-blue-500 px-6 py-2 rounded-lg text-white shadow-md hover:bg-blue-400">
                         Process Resume
                     </button>
@@ -115,15 +115,6 @@
         </div>
 
         <script>
-            function showLoading() {
-        document.getElementById('loading').style.display = "block"; // Show the loader
-        
-        // Small delay before form submission to ensure visibility
-        setTimeout(function() {
-            document.getElementById('uploadForm').submit();
-        }, 200); // 0.5 second delay
-    }
-
             function saveData() {
                 let formData = new FormData(document.getElementById('resumeForm'));
                 let formObject = {};
