@@ -1,5 +1,7 @@
 # Resume Parser with Generative AI
 
+![Resume Parser web app](Gemini_Generated_Image_ddd23e219c6071d9.jpeg)
+
 A Flask web app that turns a resume (PDF or DOCX) into structured data with Google Gemini.
 
 ## How it works
