@@ -1,62 +1,65 @@
 import os
-import sys
-import json
-from flask import Flask, request, render_template
+import tempfile
+
+from docx import Document
+from flask import Flask, render_template, request
 from pypdf import PdfReader
-from docx import Document  # Import docx support
+
 from resumeparser import ats_extractor
 
-sys.path.insert(0, os.path.abspath(os.getcwd()))
-
-UPLOAD_PATH = os.path.join(os.getcwd(), "uploads")  # Use absolute path
-if not os.path.exists(UPLOAD_PATH):
-    os.makedirs(UPLOAD_PATH)  # Ensure folder exists
+ALLOWED_EXTENSIONS = {"pdf", "docx"}
 
 app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = 5 * 1024 * 1024  # 5 MB upload limit
 
-@app.route('/')
+
+@app.route("/")
 def index():
-    return render_template('index.html', data={})  # Ensure data is initialized
+    return render_template("index.html", data={})
+
 
 @app.route("/process", methods=["POST"])
-def ats():
-    if 'pdf_doc' not in request.files:
-        return "No file uploaded!"
+def process_resume():
+    upload = request.files.get("pdf_doc")
+    if upload is None or upload.filename == "":
+        return "No file selected.", 400
 
-    doc = request.files['pdf_doc']
-    if doc.filename == "":
-        return "No selected file!"
+    extension = upload.filename.rsplit(".", 1)[-1].lower()
+    if extension not in ALLOWED_EXTENSIONS:
+        return "Invalid file format. Please upload a PDF or Word (DOCX) document.", 400
 
-    file_ext = doc.filename.split('.')[-1].lower()
-    if file_ext not in ['pdf', 'docx']:
-        return "Invalid file format. Please upload a PDF or Word document."
-
-    doc_path = os.path.join(UPLOAD_PATH, f"file.{file_ext}")
-    
     try:
-        doc.save(doc_path)  # Save file securely
-    except Exception as e:
-        return f"Error saving file: {str(e)}"
+        resume_text = extract_text(upload, extension)
+    except Exception:
+        app.logger.exception("Could not read the uploaded file")
+        return "The file could not be read. Please try another PDF or DOCX file.", 400
 
-    resume_text = _read_file_from_path(doc_path, file_ext)
-    extracted_data = ats_extractor(resume_text)
+    if not resume_text.strip():
+        return "No text found. Scanned documents are not supported.", 400
 
-    return render_template('index.html', data=extracted_data)  # Send structured data to frontend
+    try:
+        data = ats_extractor(resume_text)
+    except Exception:
+        app.logger.exception("Resume extraction failed")
+        return "The resume could not be processed. Please try again later.", 502
 
-def _read_file_from_path(path, file_ext):
-    """Reads text from a PDF or DOCX file."""
-    text = ""
-    if os.path.exists(path):
-        if file_ext == "pdf":
-            reader = PdfReader(path)
-            text = " ".join([page.extract_text() for page in reader.pages if page.extract_text()])
-        elif file_ext == "docx":
-            doc = Document(path)
-            text = " ".join([para.text for para in doc.paragraphs])
-    else:
-        return "Error: File not found!"
-    
-    return text
+    return render_template("index.html", data=data)
+
+
+def extract_text(upload, extension):
+    """Read the text of an upload through a temporary file that is always deleted."""
+    file_descriptor, path = tempfile.mkstemp(suffix=f".{extension}")
+    os.close(file_descriptor)
+
+    try:
+        upload.save(path)
+        if extension == "pdf":
+            with open(path, "rb") as file:
+                return " ".join(page.extract_text() or "" for page in PdfReader(file).pages)
+        return " ".join(paragraph.text for paragraph in Document(path).paragraphs)
+    finally:
+        os.remove(path)
+
 
 if __name__ == "__main__":
-    app.run(port=8000, debug=True)
+    app.run(port=8000)
